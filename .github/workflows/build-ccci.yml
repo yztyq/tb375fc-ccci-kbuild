@@ -73,15 +73,23 @@ jobs:
 
       - name: 收集 CCCI 模块并校验 CRC / vermagic
         run: |
-          set -e
+          set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           mkdir -p artifacts
+          # bazel-bin 是符号链接，find 必须加 -L 否则不会进入
           for n in ccci_util_lib ccci_md_all ccci_auxadc ccci_ccif ccci_cldma ccci_dpmaif ccci_fsm_scp ccmni; do
-            find ws/bazel-bin -name "$n.ko" -exec cp -v {} artifacts/ \;
+            KO=$(find -L ws/bazel-bin -type f -name "$n.ko" | head -n 1 || true)
+            if [ -z "$KO" ]; then
+              echo "MISSING_CCCI_KO: $n.ko"
+              find -L ws/bazel-bin -type f -name '*ccci*.ko' -o -name 'ccmni.ko' || true
+              exit 1
+            fi
+            cp -v "$KO" artifacts/
           done
-          find ws/bazel-bin -name 'c2k_usb*.ko' -exec cp -v {} artifacts/ \; || true
+          while IFS= read -r f; do cp -v "$f" artifacts/; done < <(find -L ws/bazel-bin -type f -name 'c2k_usb*.ko')
           cp -v build.log artifacts/ || true
           ls -lh artifacts
+          test -f artifacts/ccci_util_lib.ko
 
           for f in artifacts/*.ko; do
             echo "=== $f"
@@ -93,6 +101,7 @@ jobs:
           if modprobe --dump-modversions artifacts/ccci_util_lib.ko | \
              grep -E 'dynamic_no_printk|debug_smp_processor_id|__might_sleep|__might_fault|preempt_count_add|preempt_count_sub'; then
             echo "FOUND_BAD_SYMBOLS"
+            exit 1
           else
             echo "NO_BAD_SYMBOLS"
           fi
