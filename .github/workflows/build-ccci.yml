@@ -44,6 +44,12 @@ jobs:
           cd "$GITHUB_WORKSPACE/ws"
           repo init -u https://android.googlesource.com/kernel/manifest \
             -b common-android14-6.1-2025-07 --depth=1
+          # 我们马上会用 kquieter 的 TB375FC 内核树替换 common，先把 manifest 里的
+          # kernel/common 项目删掉，避免同步时拉一个用不到的 6.1 kernel/common 分支。
+          for f in .repo/manifests/*.xml; do
+            sed -i '/name="kernel\/common"/d' "$f"
+          done
+          grep -rn 'kernel/common' .repo/manifests/ || echo "manifest: kernel/common removed"
           repo sync -c -j4 --no-tags --optimized-fetch
 
           rm -rf common common-modules/mediatek
