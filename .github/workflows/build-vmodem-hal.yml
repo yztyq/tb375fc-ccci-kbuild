@@ -1,0 +1,88 @@
+name: build-vmodem-hal
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'vmodem-hal/**'
+      - '.github/workflows/build-vmodem-hal.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+
+      - name: 安装基础依赖
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y git curl ca-certificates unzip python3 file
+
+      - name: 安装 Android NDK r27c
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: true
+
+      - name: 取 aidl 编译器（prebuilts/build-tools，稀疏克隆）
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://android.googlesource.com/platform/prebuilts/build-tools bt
+          cd bt
+          git sparse-checkout set linux-x86
+          ls -l linux-x86/bin/aidl
+          ./linux-x86/bin/aidl --version || true
+
+      - name: 取 radio AIDL 定义（android-14 = radio AIDL v2）
+        run: |
+          set -e
+          git clone --depth 1 --filter=blob:none --sparse -b android-14.0.0_r1 \
+            https://android.googlesource.com/platform/hardware/interfaces ifaces
+          cd ifaces
+          git sparse-checkout set radio/aidl
+          echo "aidl 文件数: $(find radio/aidl -name '*.aidl' | wc -l)"
+
+      - name: 生成 C++ 绑定
+        run: |
+          set -e
+          mkdir -p gen/inc gen/src
+          export LD_LIBRARY_PATH="$PWD/bt/linux-x86/lib64:$LD_LIBRARY_PATH"
+          AIDL="$PWD/bt/linux-x86/bin/aidl"
+          ROOT="$PWD/ifaces/radio/aidl"
+          n=0
+          for f in $(find "$ROOT" -name '*.aidl'); do
+            "$AIDL" --lang=cpp --structured -I"$ROOT" -hgen/inc -ogen/src "$f"
+            n=$((n+1))
+          done
+          echo "生成 $n 个接口"
+          find gen/inc -name 'Bn*.h' | head -20
+
+      - name: 生成兜底实现（全方法返回 UNSUPPORTED）
+        run: python3 vmodem-hal/tools/gen_stubs.py gen/inc vmodem-hal/autogen
+
+      - name: 编译 vmodemd
+        run: |
+          set -e
+          SRC=$(find gen/src -name '*.cpp')
+          clang++ --target=aarch64-linux-android34 -std=c++17 -fPIE -pie -O2 \
+            -Igen/inc -Ivmodem-hal/autogen -Ivmodem-hal/src \
+            vmodem-hal/src/main.cpp $SRC \
+            -Lvmodem-hal/libs/arm64-v8a -lbinder_ndk -llog -static-libstdc++ \
+            -o vmodemd
+          file vmodemd
+          ls -l vmodemd
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: vmodem-hal
+          path: |
+            vmodemd
+            gen/inc
+            vmodem-hal/autogen
+          if-no-files-found: error
