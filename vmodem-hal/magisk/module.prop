@@ -1,0 +1,6 @@
+id=vmodem_hal
+name=TB375FC 最小虚拟 radio HAL (AIDL v2 / vircomm)
+version=v0.2.0
+versionCode=20
+author=yztyq
+description=注册 android.hardware.radio.* 的 AIDL v2 服务（实例名 vircomm1/vircomm2、imsSlot1/imsSlot2），并补充对应 VINTF 声明。仅用于 WiFi-only 平板复用手机 SIM 的实验。

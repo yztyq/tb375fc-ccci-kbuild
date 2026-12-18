@@ -1,0 +1,3 @@
+allow magisk hal_radio_service service_manager { add find }
+allow magisk hal_radio_service hal_radio_service { find }
+allow magisk hal_radio_service hal_radio_hwservice hwservice_manager { add find }

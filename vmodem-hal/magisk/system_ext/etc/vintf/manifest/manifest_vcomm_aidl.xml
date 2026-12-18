@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  虚拟 radio HAL 的 VINTF 声明（AIDL v2，方案 A：vircomm 命名）
+
+  作用：让框架用 ServiceManager.waitForDeclaredService() 按名字去找
+  android.hardware.radio.*.IRadioXxx/vircomm1|vircomm2。
+
+  安装位置（二选一）：
+    1) /system_ext/etc/vintf/manifest/manifest_vcomm_aidl.xml
+    2) Magisk 模块：system_ext/etc/vintf/manifest/manifest_vcomm_aidl.xml
+
+  设计依据：
+    * type="framework" 与 TB711 v9.9 的 manifest_tb711_vcomm.xml 一致。
+      这套虚拟 modem 由 system_ext 侧的 daemon 提供，不是 vendor HAL，
+      所以归到 framework 一侧；servicemanager 校验时两类 declaration
+      都会看。
+    * 声明必须与 vmodemd 实际注册的名字完全一致。vmodemd 注册的是：
+        vircomm1 / vircomm2              → sim / voice / network / modem / data / messaging
+        imsSlot1 / imsSlot2              → sim / voice / network / modem
+      少声明 = 注册被拒；多声明 = 框架 waitForDeclaredService 空等。
+    * 若打开了 VMODEMD_EXTRA_SLOT=1（额外注册 slot1/slot2），
+      要在 /odm/etc/vintf/manifest_dsds.xml 那侧已经有声明，本文件不必重复。
+-->
+<manifest version="7.0" type="framework">
+
+    <hal format="aidl">
+        <name>android.hardware.radio.sim</name>
+        <version>2</version>
+        <fqname>IRadioSim/vircomm1</fqname>
+        <fqname>IRadioSim/vircomm2</fqname>
+        <fqname>IRadioSim/imsSlot1</fqname>
+        <fqname>IRadioSim/imsSlot2</fqname>
+    </hal>
+
+    <hal format="aidl">
+        <name>android.hardware.radio.voice</name>
+        <version>2</version>
+        <fqname>IRadioVoice/vircomm1</fqname>
+        <fqname>IRadioVoice/vircomm2</fqname>
+        <fqname>IRadioVoice/imsSlot1</fqname>
+        <fqname>IRadioVoice/imsSlot2</fqname>
+    </hal>
+
+    <hal format="aidl">
+        <name>android.hardware.radio.network</name>
+        <version>2</version>
+        <fqname>IRadioNetwork/vircomm1</fqname>
+        <fqname>IRadioNetwork/vircomm2</fqname>
+        <fqname>IRadioNetwork/imsSlot1</fqname>
+        <fqname>IRadioNetwork/imsSlot2</fqname>
+    </hal>
+
+    <hal format="aidl">
+        <name>android.hardware.radio.modem</name>
+        <version>2</version>
+        <fqname>IRadioModem/vircomm1</fqname>
+        <fqname>IRadioModem/vircomm2</fqname>
+        <fqname>IRadioModem/imsSlot1</fqname>
+        <fqname>IRadioModem/imsSlot2</fqname>
+    </hal>
+
+    <hal format="aidl">
+        <name>android.hardware.radio.data</name>
+        <version>2</version>
+        <fqname>IRadioData/vircomm1</fqname>
+        <fqname>IRadioData/vircomm2</fqname>
+    </hal>
+
+    <hal format="aidl">
+        <name>android.hardware.radio.messaging</name>
+        <version>2</version>
+        <fqname>IRadioMessaging/vircomm1</fqname>
+        <fqname>IRadioMessaging/vircomm2</fqname>
+    </hal>
+
+</manifest>
