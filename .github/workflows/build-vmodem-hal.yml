@@ -34,7 +34,7 @@ jobs:
       - name: 取 aidl 编译器（prebuilts/build-tools）
         run: |
           set -e
-          git clone --depth 1 --filter=blob:none --sparse \
+          git clone --depth 1 --filter=blob:none --sparse -b android-14.0.0_r1 \
             https://android.googlesource.com/platform/prebuilts/build-tools bt
           cd bt
           git sparse-checkout set linux-x86
