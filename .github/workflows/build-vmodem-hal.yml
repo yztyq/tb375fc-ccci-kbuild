@@ -63,14 +63,17 @@ jobs:
 
           n=0
           for f in $(find "$ROOT" -name '*.aidl' -not -path '*/aidl_api/*'); do
-            "$AIDL" --lang=cpp --structured --stability=vintf -I"$ROOT" -hgen/inc -ogen/src "$f" || {
+            "$AIDL" --lang=cpp --structured -I"$ROOT" -h gen/inc -o gen/src "$f" || {
               echo "AIDL_FAILED: $f"
               exit 1
             }
             n=$((n+1))
           done
           echo "生成 $n 个接口"
-          find gen/inc -name 'Bn*.h' | head -30
+          echo "gen 文件总数: $(find gen -type f | wc -l)"
+          echo "gen/inc 目录:"; ls gen/inc 2>/dev/null | head
+          echo "样例文件:"; find gen -maxdepth 6 -name '*.h' | head -10
+          echo "含 class Bn 的头: $(grep -rl 'class Bn' gen --include='*.h' 2>/dev/null | wc -l)"
 
           python3 vmodem-hal/tools/gen_stubs.py gen vmodem-hal/autogen gen/inc
 
