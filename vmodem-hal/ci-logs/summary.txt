@@ -1,0 +1,81 @@
+=== tail 80 ===
+gen/inc/aidl/android/hardware/radio/data/NrQos.h:71:59: note: in instantiation of function template specialization 'android::internal::ToString<char16_t>' requested here
+   71 |     os << ", averagingWindowMs: " << ::android::internal::ToString(averagingWindowMs);
+      |                                                           ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/locale:3114:28: note: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' has been explicitly marked deprecated here
+ 3114 | class _LIBCPP_TEMPLATE_VIS _LIBCPP_DEPRECATED_IN_CXX17 wstring_convert {
+      |                            ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__config:942:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  942 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__config:915:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  915 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+In file included from gen/src/android/hardware/radio/modem/NvWriteItem.cpp:1:
+In file included from gen/inc/aidl/android/hardware/radio/modem/NvWriteItem.h:4:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/memory:925:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/allocate_at_least.h:13:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/allocator_traits.h:14:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/construct_at.h:23:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/new:365:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/exception:94:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/type_traits:498:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/is_scoped_enum.h:16:
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:29:11: warning: 'NvItem' is deprecated: NV APIs are deprecated starting from Android U. [-Wdeprecated-declarations]
+   29 |   typedef __underlying_type(_Tp) type;
+      |           ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:33:26: note: in instantiation of template class 'std::__underlying_type_impl<aidl::android::hardware::radio::modem::NvItem, true>' requested here
+   33 | struct underlying_type : __underlying_type_impl<_Tp, is_enum<_Tp>::value> {};
+      |                          ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:37:1: note: in instantiation of template class 'std::underlying_type<aidl::android::hardware::radio::modem::NvItem>' requested here
+   37 | using underlying_type_t = typename underlying_type<_Tp>::type;
+      | ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/android/binder_parcel_utils.h:1702:63: note: in instantiation of template type alias 'underlying_type_t' requested here
+ 1702 |         return AParcel_readData(parcel, reinterpret_cast<std::underlying_type_t<T>*>(value));
+      |                                                               ^
+gen/src/android/hardware/radio/modem/NvWriteItem.cpp:25:29: note: in instantiation of function template specialization 'ndk::AParcel_readData<aidl::android::hardware::radio::modem::NvItem>' requested here
+   25 |   _aidl_ret_status = ::ndk::AParcel_readData(_aidl_parcel, &itemId);
+      |                             ^
+gen/inc/aidl/android/hardware/radio/modem/NvItem.h:19:27: note: 'NvItem' has been explicitly marked deprecated here
+   19 | enum class __attribute__((deprecated("NV APIs are deprecated starting from Android U."))) NvItem : int32_t {
+      |                           ^
+1 warning generated.
+In file included from gen/src/android/hardware/radio/modem/IRadioModem.cpp:1:
+In file included from gen/inc/aidl/android/hardware/radio/modem/IRadioModem.h:4:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/memory:925:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/allocate_at_least.h:13:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/allocator_traits.h:14:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__memory/construct_at.h:23:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/new:365:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/exception:94:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/type_traits:498:
+In file included from /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/is_scoped_enum.h:16:
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:29:11: warning: 'NvItem' is deprecated: NV APIs are deprecated starting from Android U. [-Wdeprecated-declarations]
+   29 |   typedef __underlying_type(_Tp) type;
+      |           ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:33:26: note: in instantiation of template class 'std::__underlying_type_impl<aidl::android::hardware::radio::modem::NvItem, true>' requested here
+   33 | struct underlying_type : __underlying_type_impl<_Tp, is_enum<_Tp>::value> {};
+      |                          ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/c++/v1/__type_traits/underlying_type.h:37:1: note: in instantiation of template class 'std::underlying_type<aidl::android::hardware::radio::modem::NvItem>' requested here
+   37 | using underlying_type_t = typename underlying_type<_Tp>::type;
+      | ^
+/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/android/binder_parcel_utils.h:1702:63: note: in instantiation of template type alias 'underlying_type_t' requested here
+ 1702 |         return AParcel_readData(parcel, reinterpret_cast<std::underlying_type_t<T>*>(value));
+      |                                                               ^
+gen/src/android/hardware/radio/modem/IRadioModem.cpp:107:33: note: in instantiation of function template specialization 'ndk::AParcel_readData<aidl::android::hardware::radio::modem::NvItem>' requested here
+  107 |       _aidl_ret_status = ::ndk::AParcel_readData(_aidl_in, &in_itemId);
+      |                                 ^
+gen/inc/aidl/android/hardware/radio/modem/NvItem.h:19:27: note: 'NvItem' has been explicitly marked deprecated here
+   19 | enum class __attribute__((deprecated("NV APIs are deprecated starting from Android U."))) NvItem : int32_t {
+      |                           ^
+1 warning generated.
+ld.lld: error: undefined symbol: AServiceManager_addService
+>>> referenced by main.cpp
+>>>               /tmp/main-d181a3.o:((anonymous namespace)::publish_set(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char>> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::modem::RadioModemAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::sim::RadioSimAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::network::RadioNetworkAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::voice::RadioVoiceAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::data::RadioDataAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::messaging::RadioMessagingAuto> const&))
+>>> referenced by main.cpp
+>>>               /tmp/main-d181a3.o:((anonymous namespace)::publish_set(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char>> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::modem::RadioModemAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::sim::RadioSimAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::network::RadioNetworkAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::voice::RadioVoiceAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::data::RadioDataAuto> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::messaging::RadioMessagingAuto> const&))
+>>> referenced by main.cpp
+>>>               /tmp/main-d181a3.o:(void (anonymous namespace)::publish<aidl::android::hardware::radio::modem::RadioModemAuto>(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char>> const&, std::__ndk1::shared_ptr<aidl::android::hardware::radio::modem::RadioModemAuto> const&))
+>>> referenced 3 more times
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
