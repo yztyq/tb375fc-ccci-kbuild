@@ -74,6 +74,8 @@ jobs:
           echo "gen/inc 目录:"; ls gen/inc 2>/dev/null | head
           echo "样例文件:"; find gen -maxdepth 6 -name '*.h' | head -10
           echo "含 class Bn 的头: $(grep -rl 'class Bn' gen --include='*.h' 2>/dev/null | wc -l)"
+          tar czf ci-gen.tgz gen 2>/dev/null || true
+          ls -l ci-gen.tgz 2>/dev/null || true
 
           python3 vmodem-hal/tools/gen_stubs.py gen vmodem-hal/autogen gen/inc
 
@@ -104,6 +106,7 @@ jobs:
           git config --global user.email 'ci-bot@users.noreply.github.com'
           mkdir -p vmodem-hal/ci-logs
           cp build.log vmodem-hal/ci-logs/build.log 2>/dev/null || echo "no build.log" > vmodem-hal/ci-logs/build.log
+          cp ci-gen.tgz vmodem-hal/ci-logs/ci-gen.tgz 2>/dev/null || true
           {
             echo "=== tail 80 ==="
             tail -80 vmodem-hal/ci-logs/build.log || true
