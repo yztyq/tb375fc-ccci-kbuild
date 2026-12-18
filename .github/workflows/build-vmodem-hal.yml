@@ -100,6 +100,25 @@ jobs:
             vmodem-hal/autogen
           if-no-files-found: warn
 
+      - name: 成功时把产物推到 dist 分支（免登录下载）
+        if: success()
+        run: |
+          set -e
+          git config --global user.name 'ci-bot'
+          git config --global user.email 'ci-bot@users.noreply.github.com'
+          mkdir -p vmodem-hal/magisk/system_ext/bin
+          cp vmodemd vmodem-hal/magisk/system_ext/bin/vmodemd
+          chmod 755 vmodem-hal/magisk/system_ext/bin/vmodemd
+          ( cd vmodem-hal/magisk && zip -qr ../../vmodem_hal.zip . -x '.*' )
+          mkdir -p dist
+          cp vmodemd dist/vmodemd
+          cp vmodem_hal.zip dist/vmodem_hal.zip
+          ls -l dist
+          git checkout -B dist
+          git add -A dist
+          git commit -m "dist: vmodemd + vmodem_hal.zip ($(date -u +%Y%m%d-%H%M%S))"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dist
+
       - name: 失败时把日志推回仓库（便于外部查看）
         if: failure()
         run: |
