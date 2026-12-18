@@ -96,9 +96,14 @@ def main():
     ok = 0
     for root, _dirs, files in os.walk(gen_dir):
         for f in files:
-            if f.startswith('Bn') and f.endswith('.h'):
-                if process(os.path.join(root, f), out_dir, gen_dir):
-                    ok += 1
+            if not f.endswith('.h'):
+                continue
+            p = os.path.join(root, f)
+            head = open(p, encoding='utf-8', errors='replace').read(200000)
+            if 'class Bn' not in head:
+                continue
+            if process(p, out_dir, gen_dir):
+                ok += 1
     print('generated %d auto headers' % ok)
     if ok == 0:
         sys.exit('no Bn*.h found, check aidl output')
