@@ -72,7 +72,7 @@ jobs:
           echo "生成 $n 个接口"
           find gen/inc -name 'Bn*.h' | head -30
 
-          python3 vmodem-hal/tools/gen_stubs.py gen/inc vmodem-hal/autogen
+          python3 vmodem-hal/tools/gen_stubs.py gen vmodem-hal/autogen gen/inc
 
           SRC=$(find gen/src -name '*.cpp')
           clang++ --target=aarch64-linux-android34 -std=c++17 -fPIE -pie -O2 \
