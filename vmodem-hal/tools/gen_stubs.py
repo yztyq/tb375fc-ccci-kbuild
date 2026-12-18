@@ -43,16 +43,20 @@ def process(header_path: str, out_dir: str, inc_root: str) -> bool:
     base = bn_name[2:]                     # BnRadioSim -> RadioSim
     auto_name = base + 'Auto'
 
-    # 提取 Bn 类体
-    start = text.find('class %s' % bn_name)
-    body = text[start:]
+    # 纯虚函数声明在接口类（IRadioSim）里，不在 BnXxx 类里，所以要全文扫描
     methods = []
-    for line in body.splitlines():
+    seen = set()
+    for line in text.splitlines():
         m = METHOD_RE.match(line)
         if m:
+            key = m.group('name') + '(' + m.group('args').strip() + ')'
+            if key in seen:
+                continue
+            seen.add(key)
             methods.append(m.groupdict())
 
     if not methods:
+        print('  %s: Bn 类找到了但没解析出纯虚方法' % os.path.basename(header_path))
         return False
 
     ns = re.search(r'namespace\s+([\w:]+)\s*\{', text)
