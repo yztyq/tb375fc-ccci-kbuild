@@ -84,6 +84,7 @@ jobs:
           "$CC" -std=c++17 -fPIE -pie -O2 \
             -Igen/inc -Igen/inc/aidl -Ivmodem-hal/autogen -Ivmodem-hal/src \
             vmodem-hal/src/main.cpp $SRC \
+            -Lvmodem-hal/libs/arm64-v8a -Wl,-rpath-link,vmodem-hal/libs/arm64-v8a \
             -lbinder_ndk -llog \
             -o vmodemd
           file vmodemd
