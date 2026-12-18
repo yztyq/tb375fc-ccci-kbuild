@@ -38,6 +38,7 @@ def process(header_path: str, out_dir: str, inc_root: str) -> bool:
 
     cls = re.search(r'class\s+(Bn\w+)\s*:\s*public\s+([^\n{]+)', text)
     if not cls:
+        print('  %s: 没找到 class Bn 定义' % os.path.basename(header_path), file=sys.stderr)
         return False
     bn_name = cls.group(1)
     base = bn_name[2:]                     # BnRadioSim -> RadioSim
@@ -56,7 +57,8 @@ def process(header_path: str, out_dir: str, inc_root: str) -> bool:
             methods.append(m.groupdict())
 
     if not methods:
-        print('  %s: Bn 类找到了但没解析出纯虚方法' % os.path.basename(header_path))
+        print('  %s: Bn 类找到了但没解析出纯虚方法' % os.path.basename(header_path),
+              file=sys.stderr)
         return False
 
     ns = re.search(r'namespace\s+([\w:]+)\s*\{', text)
@@ -95,7 +97,8 @@ def process(header_path: str, out_dir: str, inc_root: str) -> bool:
     os.makedirs(out_dir, exist_ok=True)
     dst = os.path.join(out_dir, auto_name + '.h')
     open(dst, 'w', encoding='utf-8').write('\n'.join(out))
-    print('%s -> %s (%d methods)' % (os.path.basename(header_path), dst, len(methods)))
+    print('%s -> %s (%d methods)' % (os.path.basename(header_path), dst, len(methods)),
+          file=sys.stderr)
     return True
 
 
@@ -116,7 +119,8 @@ def main():
             withbn += 1
             if process(p, out_dir, inc_root):
                 ok += 1
-    print('scanned .h=%d, contains "class Bn"=%d, generated=%d' % (total, withbn, ok))
+    print('scanned .h=%d, contains "class Bn"=%d, generated=%d' % (total, withbn, ok),
+          file=sys.stderr)
     sample = []
     for root, _dirs, files in os.walk(scan_root):
         for f in files:
