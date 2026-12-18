@@ -63,7 +63,7 @@ jobs:
 
           n=0
           for f in $(find "$ROOT" -name '*.aidl' -not -path '*/aidl_api/*'); do
-            "$AIDL" --lang=cpp --structured --stability=vintf -I"$ROOT" -h gen/inc -o gen/src "$f" || {
+            "$AIDL" --lang=ndk --structured --stability=vintf -I"$ROOT" -h gen/inc -o gen/src "$f" || {
               echo "AIDL_FAILED: $f"
               exit 1
             }

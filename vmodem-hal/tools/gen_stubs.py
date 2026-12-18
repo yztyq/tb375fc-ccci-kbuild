@@ -36,7 +36,7 @@ def body_for(ret: str) -> str:
 def process(header_path: str, out_dir: str, inc_root: str) -> bool:
     text = open(header_path, encoding='utf-8', errors='replace').read()
 
-    cls = re.search(r'class\s+(Bn\w+)\s*:\s*public\s+[\w:]+', text)
+    cls = re.search(r'class\s+(Bn\w+)\s*:\s*public\s+([^\n{]+)', text)
     if not cls:
         return False
     bn_name = cls.group(1)
