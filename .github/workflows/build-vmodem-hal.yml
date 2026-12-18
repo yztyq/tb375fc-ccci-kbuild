@@ -49,14 +49,19 @@ jobs:
 
       - name: 生成 C++ 绑定
         run: |
-          set -e
+          set -x
           mkdir -p gen/inc gen/src
           export LD_LIBRARY_PATH="$PWD/bt/linux-x86/lib64:$LD_LIBRARY_PATH"
           AIDL="$PWD/bt/linux-x86/bin/aidl"
           ROOT="$PWD/ifaces/radio/aidl"
           n=0
           for f in $(find "$ROOT" -name '*.aidl'); do
-            "$AIDL" --lang=cpp --structured -I"$ROOT" -hgen/inc -ogen/src "$f"
+            if ! "$AIDL" --lang=cpp --structured --stability=vintf -I"$ROOT" -hgen/inc -ogen/src "$f" 2>>aidl.log; then
+              echo "FAILED: $f"
+              echo "=== aidl.log tail ==="
+              tail -30 aidl.log
+              exit 1
+            fi
             n=$((n+1))
           done
           echo "生成 $n 个接口"
@@ -86,3 +91,17 @@ jobs:
             gen/inc
             vmodem-hal/autogen
           if-no-files-found: error
+
+      - name: 失败时把日志推回仓库（便于外部查看）
+        if: failure()
+        run: |
+          set -x
+          git config --global user.name 'ci-bot'
+          git config --global user.email 'ci-bot@users.noreply.github.com'
+          git checkout -B ci-log
+          mkdir -p vmodem-hal/ci-logs
+          cp aidl.log vmodem-hal/ci-logs/aidl.log 2>/dev/null || true
+          ls -la vmodem-hal/ci-logs || true
+          git add -A
+          git commit -m "ci: failure log $(date -u +%Y%m%d-%H%M%S)" || true
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log || true
