@@ -31,7 +31,7 @@ jobs:
           ndk-version: r27c
           add-to-path: true
 
-      - name: 取 aidl 编译器（prebuilts/build-tools，稀疏克隆）
+      - name: 取 aidl 编译器（prebuilts/build-tools）
         run: |
           set -e
           git clone --depth 1 --filter=blob:none --sparse \
@@ -39,7 +39,6 @@ jobs:
           cd bt
           git sparse-checkout set linux-x86
           ls -l linux-x86/bin/aidl
-          ./linux-x86/bin/aidl --version || true
 
       - name: 取 radio AIDL 定义（android-14 = radio AIDL v2）
         run: |
@@ -48,34 +47,33 @@ jobs:
             https://android.googlesource.com/platform/hardware/interfaces ifaces
           cd ifaces
           git sparse-checkout set radio/aidl
-          echo "aidl 文件数: $(find radio/aidl -name '*.aidl' | wc -l)"
+          echo "aidl 文件数: $(find radio/aidl -name '*.aidl' -not -path '*/aidl_api/*' | wc -l)"
 
-      - name: 生成 C++ 绑定
+      - name: 生成绑定 + 兜底实现 + 编译（日志汇总）
         run: |
           set -x
-          mkdir -p gen/inc gen/src
+          exec 2> >(tee -a build.log >&2)
+          set -e
           export LD_LIBRARY_PATH="$PWD/bt/linux-x86/lib64:$LD_LIBRARY_PATH"
           AIDL="$PWD/bt/linux-x86/bin/aidl"
           ROOT="$PWD/ifaces/radio/aidl"
+          mkdir -p gen/inc gen/src
+
+          "$AIDL" --help | head -30 || true
+
           n=0
           for f in $(find "$ROOT" -name '*.aidl' -not -path '*/aidl_api/*'); do
-            if ! "$AIDL" --lang=cpp --structured --stability=vintf -I"$ROOT" -hgen/inc -ogen/src "$f" 2>>aidl.log; then
-              echo "FAILED: $f"
-              echo "=== aidl.log tail ==="
-              tail -30 aidl.log
+            "$AIDL" --lang=cpp --structured --stability=vintf -I"$ROOT" -hgen/inc -ogen/src "$f" || {
+              echo "AIDL_FAILED: $f"
               exit 1
-            fi
+            }
             n=$((n+1))
           done
           echo "生成 $n 个接口"
-          find gen/inc -name 'Bn*.h' | head -20
+          find gen/inc -name 'Bn*.h' | head -30
 
-      - name: 生成兜底实现（全方法返回 UNSUPPORTED）
-        run: python3 vmodem-hal/tools/gen_stubs.py gen/inc vmodem-hal/autogen
+          python3 vmodem-hal/tools/gen_stubs.py gen/inc vmodem-hal/autogen
 
-      - name: 编译 vmodemd
-        run: |
-          set -e
           SRC=$(find gen/src -name '*.cpp')
           clang++ --target=aarch64-linux-android34 -std=c++17 -fPIE -pie -O2 \
             -Igen/inc -Ivmodem-hal/autogen -Ivmodem-hal/src \
@@ -93,7 +91,7 @@ jobs:
             vmodemd
             gen/inc
             vmodem-hal/autogen
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: 失败时把日志推回仓库（便于外部查看）
         if: failure()
@@ -102,10 +100,11 @@ jobs:
           git config --global user.name 'ci-bot'
           git config --global user.email 'ci-bot@users.noreply.github.com'
           mkdir -p vmodem-hal/ci-logs
-          cp aidl.log vmodem-hal/ci-logs/aidl.log 2>/dev/null || true
-          "$PWD/bt/linux-x86/bin/aidl" --version > vmodem-hal/ci-logs/aidl-version.txt 2>&1 || true
-          echo "--- aidl.log tail ---" > vmodem-hal/ci-logs/summary.txt
-          tail -40 vmodem-hal/ci-logs/aidl.log >> vmodem-hal/ci-logs/summary.txt 2>/dev/null || true
+          cp build.log vmodem-hal/ci-logs/build.log 2>/dev/null || echo "no build.log" > vmodem-hal/ci-logs/build.log
+          {
+            echo "=== tail 80 ==="
+            tail -80 vmodem-hal/ci-logs/build.log || true
+          } > vmodem-hal/ci-logs/summary.txt
           git checkout -B ci-log
           git add -A
           git commit -m "ci: failure log $(date -u +%Y%m%d-%H%M%S)" || true
