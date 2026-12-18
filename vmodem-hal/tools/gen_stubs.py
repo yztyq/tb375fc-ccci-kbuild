@@ -94,19 +94,32 @@ def process(header_path: str, out_dir: str, gen_root: str) -> bool:
 def main():
     gen_dir, out_dir = sys.argv[1], sys.argv[2]
     ok = 0
+    total = 0
+    withbn = 0
     for root, _dirs, files in os.walk(gen_dir):
         for f in files:
             if not f.endswith('.h'):
                 continue
+            total += 1
             p = os.path.join(root, f)
             head = open(p, encoding='utf-8', errors='replace').read(200000)
             if 'class Bn' not in head:
                 continue
+            withbn += 1
             if process(p, out_dir, gen_dir):
                 ok += 1
-    print('generated %d auto headers' % ok)
+    print('scanned .h=%d, contains "class Bn"=%d, generated=%d' % (total, withbn, ok))
+    sample = []
+    for root, _dirs, files in os.walk(gen_dir):
+        for f in files:
+            sample.append(os.path.join(root, f))
+            if len(sample) >= 10:
+                break
+        if len(sample) >= 10:
+            break
+    print('sample:', sample)
     if ok == 0:
-        sys.exit('no Bn*.h found, check aidl output')
+        sys.exit('no Bn headers found, check aidl output')
 
 
 if __name__ == '__main__':
