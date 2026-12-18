@@ -7,6 +7,9 @@ on:
       - 'vmodem-hal/**'
       - '.github/workflows/build-vmodem-hal.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -98,10 +101,12 @@ jobs:
           set -x
           git config --global user.name 'ci-bot'
           git config --global user.email 'ci-bot@users.noreply.github.com'
-          git checkout -B ci-log
           mkdir -p vmodem-hal/ci-logs
           cp aidl.log vmodem-hal/ci-logs/aidl.log 2>/dev/null || true
-          ls -la vmodem-hal/ci-logs || true
+          "$PWD/bt/linux-x86/bin/aidl" --version > vmodem-hal/ci-logs/aidl-version.txt 2>&1 || true
+          echo "--- aidl.log tail ---" > vmodem-hal/ci-logs/summary.txt
+          tail -40 vmodem-hal/ci-logs/aidl.log >> vmodem-hal/ci-logs/summary.txt 2>/dev/null || true
+          git checkout -B ci-log
           git add -A
           git commit -m "ci: failure log $(date -u +%Y%m%d-%H%M%S)" || true
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log || true
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-log
